@@ -12,6 +12,7 @@ import type { Gesture, Signal } from './signal'
 const CANVAS = 480
 const BODY = 324 // width of the ball inside the canvas, in the same pixels
 const SLEEP_AFTER = 14000
+const HOLD = 160 // ms a finger rests on him before he lifts; quicker swipes scroll the page
 const EYES = 12 // where eye openness sits in the list from lookOf
 
 const clamp = (n: number, low: number, high: number) => Math.max(low, Math.min(high, n))
@@ -63,8 +64,9 @@ export function startAster(canvas: HTMLCanvasElement) {
   // Add ?motion to the address to preview movement on a computer with animations turned off.
   const forced = new URLSearchParams(location.search).has('motion')
   let still = stillQuery.matches && !forced
-  if (matchMedia('(pointer: coarse)').matches) canvas.width = canvas.height = CANVAS
-  const paint = createPainter(canvas)
+  const coarse = matchMedia('(pointer: coarse)').matches
+  const layer = canvas.parentElement
+  let paint = createPainter(canvas)
   if (paint) root.classList.add('aster-on')
 
   const sections = [...document.querySelectorAll<HTMLElement>('[data-mood]')]
@@ -87,9 +89,14 @@ export function startAster(canvas: HTMLCanvasElement) {
   let roll = 0
   let asleep = false
   let pokeCount = 0
-  let lastPoke = 0
+  let lastPoke = -Infinity
   let petting = 0
-  let held: { id: number; x: number; y: number; dx: number; dy: number; moved: boolean } | undefined
+  let held: { id: number; x: number; y: number; dx: number; dy: number; moved: boolean; touch: boolean } | undefined
+  let holdTimer = 0
+  let watching = !coarse // whether there is a cursor or finger to look at
+  let scrolled = scrollY
+  let finest = 960 // sharpest drawing size on touch screens, lowered if the phone struggles
+  let slowness = 16
   let glance = { x: 0, y: 0, until: 0 }
   let nextIdle = performance.now() + 4000
   const bubble = document.querySelector<HTMLElement>('.aster-says')
@@ -129,7 +136,15 @@ export function startAster(canvas: HTMLCanvasElement) {
   let request = 0
 
   function frame(now: number) {
-    const dt = clamp((now - last) / 1000, 0.001, 0.033)
+    const gap = now - last
+    const dt = clamp(gap / 1000, 0.001, 0.033)
+    if (coarse && !still && gap < 100) {
+      slowness += (gap - slowness) * 0.04
+      if (slowness > 21 && finest > CANVAS) {
+        finest = Math.max(CANVAS, finest - 240)
+        slowness = 16
+      }
+    }
     last = now
 
     let best = sections[0]
@@ -165,7 +180,7 @@ export function startAster(canvas: HTMLCanvasElement) {
     const goal = lookOf(mood)
     // He opens his eyes to watch a cursor that comes close.
     const near = Math.hypot(pointer[0] - place.x - (CANVAS / 2) * place.s, pointer[1] - place.y - (CANVAS / 2) * place.s) < BODY * place.s * 1.1
-    if (!still && near && mood === base && now - busy < 4000) goal[EYES] = Math.max(goal[EYES], 0.95)
+    if (!still && watching && near && mood === base && now - busy < 4000) goal[EYES] = Math.max(goal[EYES], 0.95)
     look = look.map((n, i) => n + (goal[i] - n) * ease)
 
     const seat = best.querySelector('.aster')?.getBoundingClientRect()
@@ -173,6 +188,9 @@ export function startAster(canvas: HTMLCanvasElement) {
     const s = seat ? seat.width / BODY : small ? 0.2 : 0.27
     const cx = seat ? seat.left + seat.width / 2 : innerWidth / 2
     const cy = seat ? seat.top + seat.height / 2 : innerHeight * 0.82
+    const onPage = coarse && !!seat && !held?.moved
+    if (onPage) place.y += scrolled - scrollY
+    scrolled = scrollY
     const target = held?.moved
       ? { x: held.x + held.dx, y: held.y + held.dy, s: place.s }
       : { x: cx - (CANVAS / 2) * s, y: cy - (CANVAS / 2) * s - (pose?.lift ?? 0) * 70 * s, s }
@@ -187,7 +205,13 @@ export function startAster(canvas: HTMLCanvasElement) {
       }
     }
     placed = true
-    canvas.style.transform = `translate(${place.x}px,${place.y}px) scale(${place.s})`
+    layer?.classList.toggle('on-page', onPage)
+    const top = onPage ? scrollY : 0
+    canvas.style.transform = `translate(${place.x}px,${place.y + top}px) scale(${place.s})`
+    if (coarse) {
+      const size = Math.min(finest, Math.ceil((CANVAS * s * devicePixelRatio) / 120) * 120)
+      if (canvas.width !== size) canvas.width = canvas.height = size
+    }
 
     squishSpeed += (-squish * 14 - squishSpeed * 9.6) * dt
     squish = still ? 0 : clamp(squish + squishSpeed * dt * 22, -0.5, 0.6)
@@ -204,7 +228,7 @@ export function startAster(canvas: HTMLCanvasElement) {
       ? [0, 0]
       : now < glance.until
         ? [glance.x, glance.y]
-      : asleep ? [0, -0.2] : [clamp(((pointer[0] - middle[0]) / innerWidth) * 1.1, -0.5, 0.5), clamp(((middle[1] - pointer[1]) / innerHeight) * 0.8, -0.34, 0.34)]
+      : asleep ? [0, -0.2] : !watching ? [0, 0] : [clamp(((pointer[0] - middle[0]) / innerWidth) * 1.1, -0.5, 0.5), clamp(((middle[1] - pointer[1]) / innerHeight) * 0.8, -0.34, 0.34)]
     gaze[0] += (turn[0] - gaze[0]) * ease
     gaze[1] += (turn[1] - gaze[1]) * ease
 
@@ -228,7 +252,7 @@ export function startAster(canvas: HTMLCanvasElement) {
         const half = bubble.offsetWidth / 2
         const x = clamp(middle[0], half + 12, innerWidth - half - 12) - half
         const y = Math.max(10, middle[1] - (BODY / 2) * place.s - bubble.offsetHeight - 8)
-        bubble.style.transform = `translate(${x}px,${y}px)`
+        bubble.style.transform = `translate(${x}px,${y + top}px)`
       }
     }
 
@@ -262,21 +286,42 @@ export function startAster(canvas: HTMLCanvasElement) {
 
   const seatOf = (target: EventTarget | null) => (target instanceof Element ? target.closest('.aster') : null)
 
+  const lift = () => {
+    if (!held || held.moved) return
+    held.moved = true
+    // Take the offset now, in case he was still settling when the finger landed.
+    held.dx = place.x - held.x
+    held.dy = place.y - held.y
+    squishSpeed += 0.1
+    root.classList.add('aster-held')
+    react(lifted, 900)
+  }
+
   addEventListener('pointerdown', (e) => {
     wake()
-    if (still || e.button !== 0 || !seatOf(e.target)) return
-    held = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: place.x - e.clientX, dy: place.y - e.clientY, moved: false }
+    pointer = [e.clientX, e.clientY]
+    watching = true
+    if (still || held || e.button !== 0 || !seatOf(e.target)) return
+    const touch = e.pointerType === 'touch'
+    if (touch) holdTimer = window.setTimeout(lift, HOLD)
+    held = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: place.x - e.clientX, dy: place.y - e.clientY, moved: false, touch }
   }, listen)
 
   addEventListener('pointermove', (e) => {
     const step = Math.hypot(e.clientX - pointer[0], e.clientY - pointer[1])
     pointer = [e.clientX, e.clientY]
+    watching = true
     wake()
     if (held?.id === e.pointerId) {
-      if (!held.moved && Math.hypot(e.clientX - held.x, e.clientY - held.y) > 8) {
-        held.moved = true
-        root.classList.add('aster-held')
-        react(lifted, 900)
+      const dx = Math.abs(e.clientX - held.x)
+      const dy = Math.abs(e.clientY - held.y)
+      if (!held.moved && Math.hypot(dx, dy) > 8) {
+        clearTimeout(holdTimer)
+        if (held.touch && dy > dx) {
+          held = undefined // a quick swipe up or down belongs to the page
+          return
+        }
+        lift()
       }
       if (held.moved) {
         held.x = e.clientX
@@ -292,17 +337,29 @@ export function startAster(canvas: HTMLCanvasElement) {
   }, listen)
 
   const drop = (e: PointerEvent) => {
+    if (e.pointerType === 'touch') watching = false
     if (held?.id !== e.pointerId) return
     const moved = held.moved
+    clearTimeout(holdTimer)
     held = undefined
     if (!moved) return
     root.classList.remove('aster-held')
-    react(thrown, 1300)
+    if (e.type === 'pointerup') react(thrown, 1300)
     // The click that ends a drag is not a poke.
     lastPoke = performance.now() + 60
   }
   addEventListener('pointerup', drop, listen)
   addEventListener('pointercancel', drop, listen)
+
+  // Once he is lifted the page must stay put. Only his seats listen, so scrolling elsewhere stays fast.
+  for (const seat of document.querySelectorAll<HTMLElement>('.aster')) {
+    seat.addEventListener('touchmove', (e) => { if (held?.moved && e.cancelable) e.preventDefault() }, { signal: off.signal, passive: false })
+    seat.addEventListener('contextmenu', (e) => { if (coarse) e.preventDefault() }, { signal: off.signal })
+  }
+
+  // Phones may take the drawing context away while the tab is in the background.
+  canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); paint = null }, { signal: off.signal })
+  canvas.addEventListener('webglcontextrestored', () => { paint = createPainter(canvas); redraw() }, listen)
 
   addEventListener('pointerover', (e) => {
     const target = e.target instanceof Element ? e.target : null
@@ -335,6 +392,7 @@ export function startAster(canvas: HTMLCanvasElement) {
 
   return () => {
     off.abort()
+    clearTimeout(holdTimer)
     moods.disconnect()
     cancelAnimationFrame(request)
     root.classList.remove('aster-on', 'aster-held')
