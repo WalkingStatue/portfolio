@@ -19,8 +19,10 @@ export default function App() {
     <>
       <a className="skip-link" href="#main-content">Skip to content</a>
       <div className="sky" aria-hidden="true" />
-      <canvas ref={canvas} className="aster-canvas" width="720" height="720" aria-hidden="true" />
-      <p className="aster-says" aria-hidden="true" />
+      <div className="aster-layer" aria-hidden="true">
+        <canvas ref={canvas} className="aster-canvas" width="720" height="720" />
+        <p className="aster-says" />
+      </div>
 
       <header className="site-header">
         <a href="#" className="name">Dhruv Saija</a>
