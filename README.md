@@ -1,6 +1,6 @@
 # Dhruv Saija — Developer Portfolio
 
-A React and TypeScript portfolio sharing the engineering notebook’s paper, olive, and lime palette. Serif headings, Satoshi body text, and a static orbital illustration frame the projects, writing, and experience.
+A React and TypeScript portfolio hosted by Aster, a mood face from MoodPixels. Aster follows the visitor down the page, and the whole page takes on Aster's mood.
 
 ## Running locally
 
@@ -21,15 +21,17 @@ The build runs TypeScript, Vite, and `scripts/prerender.tsx`. The generated page
 
 ## Content and design
 
-- `src/portfolio-content.ts`: projects, roles, toolkit, education, and recognition.
-- `src/App.tsx`: page layout, navigation, contact links, and featured essay.
-- `src/index.css`: ordinary CSS, palette, typography, responsive layouts, and reduced-motion support.
-- `index.html`: SEO metadata, structured data, font loading, and GA4 configuration.
+- `src/content.ts`: projects, roles, background, the featured essay, Aster's project jokes and the answers Aster can give. Facts follow the resume.
+- `src/App.tsx`: page order, opening copy and links.
+- `src/aster/`: Aster. `moods.ts` holds the colours and face shapes, `shader.ts` draws the face in WebGL, `engine.ts` moves it.
+- `src/components/`: project panels, the paintable year, the A* rescue grid and the question box.
+- `src/index.css`: ordinary CSS. `--sky`, `--ground` and `--ink` change with the mood.
+- `index.html`: SEO metadata, structured data and GA4 configuration.
 
-The notebook links to https://blog.dhruvsaija.in. The featured writing card is maintained manually in `src/App.tsx`; update its title, description, cover, reading time, and links together when featuring a new essay.
+To give a section a mood, set `data-mood` on it and place an `<Aster />` or `<Guide says="…" />` inside. Without WebGL or JavaScript, `public/aster.svg` appears instead. With reduced motion, Aster changes mood without moving; add `?motion` to the address to preview the movement anyway.
 
-The previous components in `src/components/` remain available but are not mounted. Their Tailwind, Framer Motion, and icon dependencies are retained for now. The active page uses CSS transitions and mounts Vercel Analytics alongside the existing GA4 configuration.
+"Ask Aster" matches keywords in `content.ts`. It is not a language model, sends nothing anywhere, and says so when it has no answer.
 
 ## Brand assets
 
-Run `node scripts/brand.mjs` to regenerate the olive-and-lime `ds.` favicons, home-screen icons, manifest, and 1200×630 social card. The blog uses the same generator with `--site blog` for its notebook card. `--output` can stage assets in another directory. Keep the shared palette in the generator aligned with `src/index.css`. The generated images are committed assets, separate from the build.
+`node scripts/brand.mjs` regenerates the icons, manifest and `aster.svg`. `public/og-image.png` is a 1200×630 capture of the opening screen; replace it when that screen changes. The notebook still uses the older `ds.` identity through `--site blog`.

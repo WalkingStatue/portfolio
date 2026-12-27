@@ -2,12 +2,12 @@
   "id": "/",
   "name": "Dhruv Saija — Portfolio",
   "short_name": "Dhruv Saija",
-  "description": "AI systems, useful software, and reliable automation by Dhruv Saija.",
+  "description": "Generative AI apps and automation by Dhruv Saija, AI Engineer in Ahmedabad.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#f7f7ef",
-  "theme_color": "#f7f7ef",
+  "background_color": "#a9e0dd",
+  "theme_color": "#a9e0dd",
   "icons": [
     {
       "src": "/favicon/android-chrome-192x192.png",
