@@ -20,6 +20,7 @@ export default function App() {
       <a className="skip-link" href="#main-content">Skip to content</a>
       <div className="sky" aria-hidden="true" />
       <canvas ref={canvas} className="aster-canvas" width="720" height="720" aria-hidden="true" />
+      <p className="aster-says" aria-hidden="true" />
 
       <header className="site-header">
         <a href="#" className="name">Dhruv Saija</a>
@@ -43,8 +44,8 @@ export default function App() {
               <h1>Dhruv Saija, AI Engineer in Ahmedabad</h1>
               <p>I build generative AI apps and automation at E2M Solutions, from the first client call to production.</p>
               <div className="actions">
-                <a className="button" href="#contact">Contact</a>
-                <a href="#projects">See the work</a>
+                <a className="button" data-says="Already? I like you." href="#contact">Contact</a>
+                <a href="#projects" data-says="This way.">See the work</a>
               </div>
             </div>
             <dl>
@@ -110,7 +111,7 @@ export default function App() {
           <div className="lead">
             <h2 id="writing-title">I write it down too</h2>
             <p className="about">Notes on AI systems, software and the judgment behind them.</p>
-            <p className="visit"><a href={blog}>Read the engineering notebook</a></p>
+            <p className="visit"><a href={blog} data-says="Bring a snack.">Read the engineering notebook</a></p>
             <Guide says="This one is about an AI that believed old instructions. I feel seen." />
           </div>
           <article>
@@ -127,8 +128,8 @@ export default function App() {
           <Aster />
           <h2 id="contact-title">Write to Dhruv. The reply comes in words, not faces.</h2>
           <div className="actions">
-            <a className="button" href={`${mail}?subject=About%20a%20role`}>Email about a role</a>
-            <a className="button" href={`${mail}?subject=About%20a%20project`}>Email about a project</a>
+            <a className="button" data-says="A job! Say yes, Dhruv." href={`${mail}?subject=About%20a%20role`}>Email about a role</a>
+            <a className="button" data-says="Ooh, something new to build." href={`${mail}?subject=About%20a%20project`}>Email about a project</a>
           </div>
           <p className="address"><a href={mail}>dhruv@dhruvsaija.in</a></p>
         </section>

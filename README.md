@@ -23,12 +23,12 @@ The build runs TypeScript, Vite, and `scripts/prerender.tsx`. The generated page
 
 - `src/content.ts`: projects, roles, background, the featured essay, Aster's project jokes and the answers Aster can give. Facts follow the resume.
 - `src/App.tsx`: page order, opening copy and links.
-- `src/aster/`: Aster. `moods.ts` holds the colours and face shapes, `shader.ts` draws the face in WebGL, `engine.ts` moves it.
+- `src/aster/`: Aster. `moods.ts` holds the colours and face shapes, `shader.ts` draws the face in WebGL, `engine.ts` moves it, `reactions.ts` holds the responses to being poked, petted, lifted, thrown or woken, and `signal.ts` lets the page trigger gestures.
 - `src/components/`: project panels, the paintable year, the A* rescue grid and the question box.
 - `src/index.css`: ordinary CSS. `--sky`, `--ground` and `--ink` change with the mood.
 - `index.html`: SEO metadata, structured data and GA4 configuration.
 
-To give a section a mood, set `data-mood` on it and place an `<Aster />` or `<Guide says="…" />` inside. Without WebGL or JavaScript, `public/aster.svg` appears instead. With reduced motion, Aster changes mood without moving; add `?motion` to the address to preview the movement anyway.
+To give a section a mood, set `data-mood` on it and place an `<Aster />` or `<Guide says="…" />` inside. Add `data-says="…"` to a link and Aster comments when it is hovered. Without WebGL or JavaScript, `public/aster.svg` appears instead. With reduced motion, Aster changes mood without moving; add `?motion` to the address to preview the movement anyway.
 
 "Ask Aster" matches keywords in `content.ts`. It is not a language model, sends nothing anywhere, and says so when it has no answer.
 

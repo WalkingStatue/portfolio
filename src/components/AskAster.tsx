@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Aster } from '../aster/Aster'
 import type { Mood } from '../aster/moods'
+import { tellAster } from '../aster/signal'
 import { findAnswer } from './ask'
 
 const suggestions = ['Has Dhruv led clients?', 'Can Dhruv automate manual work?', 'Does Dhruv know Python?', 'Can Dhruv juggle?']
@@ -14,9 +15,19 @@ export function AskAster() {
     mood: 'calm',
   })
 
+  const thinking = useRef(0)
+  useEffect(() => () => clearTimeout(thinking.current), [])
+
   function ask(text: string) {
     if (!text.trim()) return
+    tellAster({ gesture: 'think' })
+    clearTimeout(thinking.current)
+    thinking.current = window.setTimeout(() => answer(text), 600)
+  }
+
+  function answer(text: string) {
     const found = findAnswer(text)
+    tellAster({ gesture: found ? 'nod' : 'shake' })
     setReply(
       found
         ? { text: found.text, source: `From: ${found.source}`, mood: pleased[found.text.length % pleased.length] }
@@ -32,7 +43,7 @@ export function AskAster() {
         <p className="source">{reply.source}</p>
       </div>
       <form onSubmit={(e) => { e.preventDefault(); ask(question) }}>
-        <input id="question" aria-label="Your question" placeholder="Has Dhruv led clients?" autoComplete="off" value={question} onChange={(e) => setQuestion(e.target.value)} />
+        <input id="question" aria-label="Your question" placeholder="Has Dhruv led clients?" autoComplete="off" value={question} onChange={(e) => { setQuestion(e.target.value); tellAster({ gesture: 'read' }) }} />
         <button type="submit" className="button">Ask</button>
       </form>
       <div className="suggestions">

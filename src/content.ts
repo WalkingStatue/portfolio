@@ -11,7 +11,8 @@ export interface Project {
   mood: Mood
   says: string
   picture: Picture
-  link?: { href: string; label: string }
+  /** `says` is Aster's remark when the link is hovered. */
+  link?: { href: string; label: string; says: string }
 }
 
 export const projects: Project[] = [
@@ -27,6 +28,7 @@ export const projects: Project[] = [
     link: {
       href: 'https://moodpixels.dhruvsaija.in',
       label: 'MoodPixels, a private mood journal for Android',
+      says: 'Come over. Shoes off, please.',
     },
   },
   {
@@ -61,6 +63,7 @@ export const projects: Project[] = [
     link: {
       href: 'https://www.npmjs.com/package/n8n-nodes-htmltogoogledocs',
       label: 'n8n-nodes-htmltogoogledocs on npm',
+      says: 'Go on, install it.',
     },
   },
   {

@@ -15,7 +15,7 @@ export function ProjectPanel({ project }: { project: Project }) {
         <h3>{project.title}</h3>
         <p className="about">{project.description}</p>
         <p className="stack">{project.stack}</p>
-        {link && <p className="visit"><a href={link.href}>{link.label}</a></p>}
+        {link && <p className="visit"><a href={link.href} data-says={link.says}>{link.label}</a></p>}
         <Guide says={project.says} />
       </div>
       <div className="picture">
