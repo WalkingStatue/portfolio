@@ -9,7 +9,7 @@ uniform vec3 body, ink;
 uniform float face[7]; // eye open, eye arc, mouth curve, mouth open, brow tilt, brow shown, blush
 
 mat3 turn(vec2 a) {
-  float x = cos(a.x), y = sin(a.x), z = cos(a.y), w = sin(a.y);
+  float x = cos(a.x), y = sin(a.x), z = cos(a.y), w = -sin(a.y);
   return mat3(x, 0., -y, 0., 1., 0., y, 0., x) * mat3(1., 0., 0., 0., z, w, 0., -w, z);
 }
 float ball(vec3 p) {
